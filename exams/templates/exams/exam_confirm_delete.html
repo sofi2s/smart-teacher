@@ -1,0 +1,30 @@
+{% extends 'base.html' %}
+
+{% block title %}Delete Exam - Smart Student System{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center mt-5">
+    <div class="col-md-6 col-lg-5 text-center">
+        <div class="card delete-card p-5 shadow-sm">
+            <i class="bi bi-exclamation-triangle-fill text-danger mb-3" style="font-size: 4rem;"></i>
+            <h3 class="text-main mb-3">Delete Exam</h3>
+            <p class="text-secondary mb-4">
+                Are you sure you want to delete the exam <strong>"{{ exam.title }}"</strong>? 
+                This action cannot be undone, and all associated questions and student results will also be deleted.
+            </p>
+            
+            <form method="POST">
+                {% csrf_token %}
+                <div class="d-flex justify-content-center gap-3">
+                    <a href="{% url 'teacher_exam_list' %}" class="btn btn-outline-secondary border-color px-4">
+                        Cancel
+                    </a>
+                    <button type="submit" class="btn btn-danger px-4">
+                        <i class="bi bi-trash-fill me-1"></i> Yes, Delete
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

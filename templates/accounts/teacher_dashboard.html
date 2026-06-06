@@ -1,0 +1,151 @@
+{% extends 'base.html' %}
+
+{% block title %}Teacher Dashboard - Smart Student System{% endblock %}
+
+{% block content %}
+<div class="page-header d-flex justify-content-between align-items-center">
+    <div>
+        <h2><i class="bi bi-grid-1x2-fill text-muted-custom me-2"></i>Teacher Dashboard</h2>
+        <p class="text-muted mb-0">Overview of student performance and engagement metrics.</p>
+    </div>
+    <div>
+        <a href="{% url 'student_add' %}" class="btn btn-primary"><i class="bi bi-plus-circle me-1"></i> Add Student</a>
+    </div>
+</div>
+
+<div class="row">
+    <!-- Sidebar -->
+    <div class="col-md-3 mb-4">
+        <div class="sidebar-menu list-group list-group-flush">
+            <a href="{% url 'teacher_dashboard' %}" class="list-group-item list-group-item-action active">
+                <i class="bi bi-speedometer2"></i> Dashboard
+            </a>
+            <a href="{% url 'student_list' %}" class="list-group-item list-group-item-action">
+                <i class="bi bi-people-fill"></i> Manage Students
+            </a>
+            <a href="{% url 'teacher_analytics' %}" class="list-group-item list-group-item-action">
+                <i class="bi bi-bar-chart-fill"></i> Charts & Analysis
+            </a>
+            <a href="{% url 'teacher_lesson_list' %}" class="list-group-item list-group-item-action">
+                <i class="bi bi-journal-bookmark-fill"></i> Manage Lessons
+            </a>
+            <a href="{% url 'teacher_exam_list' %}" class="list-group-item list-group-item-action">
+                <i class="bi bi-card-checklist"></i> Exams
+            </a>
+            <a href="{% url 'smart_analysis' %}" class="list-group-item list-group-item-action">
+                <i class="bi bi-lightbulb-fill"></i> Smart Analysis
+            </a>
+        </div>
+    </div>
+    
+    <!-- Main Content -->
+    <div class="col-md-9">
+        <!-- Stats Grid Row 1 -->
+        <div class="row g-3 mb-3">
+            <div class="col-6 col-md-3">
+                <div class="card stat-card h-100 p-3 text-center">
+                    <i class="bi bi-people card-icon"></i>
+                    <h6 class="card-title mb-1">Total Students</h6>
+                    <div class="metric-value-large">{{ total_students }}</div>
+                </div>
+            </div>
+            <div class="col-6 col-md-3">
+                <div class="card stat-card h-100 p-3 text-center">
+                    <i class="bi bi-graph-up-arrow card-icon"></i>
+                    <h6 class="card-title mb-1">Average Grade</h6>
+                    <div class="metric-value-large">{{ avg_grade }}</div>
+                </div>
+            </div>
+            <div class="col-6 col-md-3">
+                <div class="card stat-card h-100 p-3 text-center">
+                    <i class="bi bi-calendar-check card-icon"></i>
+                    <h6 class="card-title mb-1">Avg Attendance</h6>
+                    <div class="metric-value-large">{{ avg_attendance }}</div>
+                </div>
+            </div>
+            <div class="col-6 col-md-3">
+                <div class="card stat-card h-100 p-3 text-center">
+                    <i class="bi bi-exclamation-triangle card-icon"></i>
+                    <h6 class="card-title mb-1">Need Support</h6>
+                    <div class="metric-value-large text-warning">{{ needs_support_count }}</div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Stats Grid Row 2 -->
+        <div class="row g-3 mb-4">
+            <div class="col-6 col-md-3">
+                <div class="card stat-card h-100 p-3 text-center">
+                    <i class="bi bi-trophy card-icon"></i>
+                    <h6 class="card-title mb-1">Highest Grade</h6>
+                    <div class="metric-value-large text-success">{{ max_grade }}</div>
+                </div>
+            </div>
+            <div class="col-6 col-md-3">
+                <div class="card stat-card h-100 p-3 text-center">
+                    <i class="bi bi-arrow-down-circle card-icon"></i>
+                    <h6 class="card-title mb-1">Lowest Grade</h6>
+                    <div class="metric-value-large text-danger">{{ min_grade }}</div>
+                </div>
+            </div>
+            <div class="col-6 col-md-3">
+                <div class="card stat-card h-100 p-3 text-center">
+                    <i class="bi bi-check-circle card-icon"></i>
+                    <h6 class="card-title mb-1">Passed</h6>
+                    <div class="metric-value-large text-success">{{ passed_count }}</div>
+                </div>
+            </div>
+            <div class="col-6 col-md-3">
+                <div class="card stat-card h-100 p-3 text-center">
+                    <i class="bi bi-x-circle card-icon"></i>
+                    <h6 class="card-title mb-1">Failed</h6>
+                    <div class="metric-value-large text-danger">{{ failed_count }}</div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Recent Activities Card -->
+        <div class="card p-4">
+            <h4 class="card-title mb-3"><i class="bi bi-clock-history me-2"></i>Recent Student Performance</h4>
+            
+            {% if recent_activities %}
+                <div class="table-responsive">
+                    <table class="table table-dark table-hover mb-0 align-middle">
+                        <thead>
+                            <tr>
+                                <th>Student</th>
+                                <th>University ID</th>
+                                <th>Course</th>
+                                <th>Grade</th>
+                                <th>Attendance</th>
+                                <th class="text-end">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for perf in recent_activities %}
+                                <tr>
+                                    <td class="text-main fw-medium">{{ perf.student.name }}</td>
+                                    <td><code>{{ perf.student.university_id }}</code></td>
+                                    <td>{{ perf.course.name }}</td>
+                                    <td><span class="fw-bold {% if perf.grade >= 50 %}text-success{% else %}text-danger{% endif %}">{{ perf.grade|floatformat:1 }}%</span></td>
+                                    <td class="text-info">{{ perf.attendance_percentage|floatformat:0 }}%</td>
+                                    <td class="text-end">
+                                        <a href="{% url 'student_detail' perf.student.pk %}" class="btn btn-sm btn-outline-info py-1 px-2" title="View Detail">
+                                            <i class="bi bi-eye-fill"></i>
+                                        </a>
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% else %}
+                <div class="empty-state">
+                    <i class="bi bi-inbox"></i>
+                    <p>No performance records yet. Add your first student to see activity here!</p>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

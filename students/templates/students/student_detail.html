@@ -1,0 +1,104 @@
+{% extends 'base.html' %}
+
+{% block title %}Student Details - Smart Student System{% endblock %}
+
+{% block extra_css %}
+{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-10">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <a href="{% url 'student_list' %}" class="btn btn-outline-secondary border-color">
+                <i class="bi bi-arrow-left me-1"></i> Back to List
+            </a>
+            <div class="btn-group">
+                <a href="{% url 'student_courses_manage' student.pk %}" class="btn btn-outline-primary border-color">
+                    <i class="bi bi-journal-bookmark-fill me-1"></i> Manage Courses
+                </a>
+                <a href="{% url 'student_reset_password' student.pk %}" class="btn btn-outline-info border-color">
+                    <i class="bi bi-key-fill me-1"></i> Reset Password
+                </a>
+                <a href="{% url 'student_edit' student.pk %}" class="btn btn-outline-warning border-color">
+                    <i class="bi bi-pencil-fill me-1"></i> Edit Profile
+                </a>
+            </div>
+        </div>
+
+        <div class="card detail-card p-4 shadow-sm mb-4">
+            <div class="d-flex align-items-center border-bottom border-color pb-4 mb-4">
+                <div class="profile-icon shadow">
+                    <i class="bi bi-person"></i>
+                </div>
+                <div>
+                    <h2 class="text-main mb-1">{{ student.name }}</h2>
+                    <p class="text-secondary mb-0">ID: {{ student.university_id }} | {% if student.user %}Username: {{ student.user.username }}{% else %}No User Account{% endif %}</p>
+                </div>
+            </div>
+
+            <div class="row g-4 mb-4">
+                <div class="col-md-4">
+                    <div class="p-3 bg-dark border border-color rounded">
+                        <h6 class="text-muted small text-uppercase mb-1">Department</h6>
+                        <h5 class="text-main mb-0">{{ student.department }}</h5>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="p-3 bg-dark border border-color rounded">
+                        <h6 class="text-muted small text-uppercase mb-1">Semester</h6>
+                        <h5 class="text-main mb-0">{{ student.semester }}</h5>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="p-3 bg-dark border border-color rounded">
+                        <h6 class="text-muted small text-uppercase mb-1">Overall Average</h6>
+                        <h5 class="text-info mb-0">{{ avg_grade|floatformat:1 }}%</h5>
+                    </div>
+                </div>
+            </div>
+
+            <h4 class="text-main mb-3"><i class="bi bi-card-list me-2 text-primary"></i>Enrolled Courses</h4>
+            
+            {% if performances %}
+            <div class="table-responsive">
+                <table class="table table-dark table-hover align-middle">
+                    <thead>
+                        <tr>
+                            <th>Course Name</th>
+                            <th>Grade</th>
+                            <th>Absences</th>
+                            <th>Participation</th>
+                            <th>Attendance %</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for perf in performances %}
+                        <tr>
+                            <td class="text-main fw-semibold">{{ perf.course.name }}</td>
+                            <td class="{% if perf.grade >= 50 %}text-success{% else %}text-danger{% endif %} fw-bold">{{ perf.grade }}%</td>
+                            <td>{{ perf.absences }}</td>
+                            <td>{{ perf.participation }}</td>
+                            <td class="text-info">{{ perf.attendance_percentage|floatformat:1 }}%</td>
+                            <td>
+                                {% if perf.pass_fail_status == 'Passed' %}
+                                    <span class="badge bg-success bg-opacity-10 text-success border border-success border-opacity-25">Passed</span>
+                                {% else %}
+                                    <span class="badge bg-danger bg-opacity-10 text-danger border border-danger border-opacity-25">Failed</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <div class="text-center py-4 bg-dark rounded border border-color">
+                <p class="text-muted mb-0">This student is not enrolled in any courses.</p>
+            </div>
+            {% endif %}
+            
+        </div>
+    </div>
+</div>
+{% endblock %}

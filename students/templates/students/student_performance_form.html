@@ -1,0 +1,60 @@
+{% extends 'base.html' %}
+
+{% block title %}Edit Grade: {{ course.name }} - Smart Student System{% endblock %}
+
+{% block extra_css %}
+{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-6">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h2><i class="bi bi-pencil-fill text-muted-custom me-2"></i>Edit Performance</h2>
+            <a href="{% url 'student_courses_manage' student.pk %}" class="btn btn-outline-secondary border-color">
+                <i class="bi bi-arrow-left me-1"></i> Cancel
+            </a>
+        </div>
+
+        <div class="card form-container p-4 shadow-sm mb-5">
+            <h5 class="text-main mb-3 border-bottom border-color pb-2">
+                Student: {{ student.name }} <br>
+                <small class="text-secondary">Course: {{ course.name }}</small>
+            </h5>
+            
+            <form method="POST">
+                {% csrf_token %}
+                
+                {% if form.non_field_errors %}
+                <div class="alert alert-danger mb-4">
+                    {{ form.non_field_errors }}
+                </div>
+                {% endif %}
+
+                <div class="row g-3">
+                    <div class="col-md-12">
+                        <label class="form-label text-secondary fw-semibold">Grade (%) *</label>
+                        {{ form.grade }}
+                        {% if form.grade.errors %}<div class="text-danger small mt-1">{{ form.grade.errors }}</div>{% endif %}
+                    </div>
+                    
+                    <div class="col-md-6">
+                        <label class="form-label text-secondary fw-semibold">Absences *</label>
+                        {{ form.absences }}
+                        {% if form.absences.errors %}<div class="text-danger small mt-1">{{ form.absences.errors }}</div>{% endif %}
+                    </div>
+                    
+                    <div class="col-md-6">
+                        <label class="form-label text-secondary fw-semibold">Participation *</label>
+                        {{ form.participation }}
+                        {% if form.participation.errors %}<div class="text-danger small mt-1">{{ form.participation.errors }}</div>{% endif %}
+                    </div>
+                </div>
+
+                <div class="col-12 mt-4 d-flex justify-content-end gap-2">
+                    <button type="submit" class="btn btn-primary px-4"><i class="bi bi-save me-1"></i> Save Changes</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

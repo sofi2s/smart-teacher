@@ -1,0 +1,111 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ title }} - Smart Student System{% endblock %}
+
+{% block extra_css %}
+{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h2><i class="bi bi-person-lines-fill text-muted-custom me-2"></i>{{ title }}</h2>
+            <a href="{% url 'student_list' %}" class="btn btn-outline-secondary border-color">
+                <i class="bi bi-arrow-left me-1"></i> Back to List
+            </a>
+        </div>
+
+        <div class="card form-container p-4 shadow-sm mb-5">
+            <form method="POST">
+                {% csrf_token %}
+                
+                {% if form.non_field_errors %}
+                <div class="alert alert-danger mb-4">
+                    {{ form.non_field_errors }}
+                </div>
+                {% endif %}
+
+                {% if 'username' in form.fields %}
+                <h5 class="text-main mb-3 border-bottom border-color pb-2"><i class="bi bi-shield-lock me-2"></i>Account Details</h5>
+                <div class="row g-3 mb-4">
+                    <div class="col-md-6">
+                        <label class="form-label text-secondary fw-semibold">Username *</label>
+                        {{ form.username }}
+                        {% if form.username.errors %}<div class="text-danger small mt-1">{{ form.username.errors }}</div>{% endif %}
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label text-secondary fw-semibold">Email *</label>
+                        {{ form.email }}
+                        {% if form.email.errors %}<div class="text-danger small mt-1">{{ form.email.errors }}</div>{% endif %}
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label text-secondary fw-semibold">Temporary Password *</label>
+                        {{ form.temporary_password }}
+                        {% if form.temporary_password.errors %}<div class="text-danger small mt-1">{{ form.temporary_password.errors }}</div>{% endif %}
+                    </div>
+                    <div class="col-md-12">
+                        <div class="password-warning small mt-2">
+                            <i class="bi bi-exclamation-triangle-fill me-1"></i> 
+                            Please provide this temporary password to the student securely. You will not be able to see it again after creation.
+                        </div>
+                    </div>
+                </div>
+                {% endif %}
+
+                <h5 class="text-main mb-3 border-bottom border-color pb-2"><i class="bi bi-person-badge me-2"></i>Academic Profile</h5>
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <label class="form-label text-secondary fw-semibold">Full Name *</label>
+                        {{ form.name }}
+                        {% if form.name.errors %}<div class="text-danger small mt-1">{{ form.name.errors }}</div>{% endif %}
+                    </div>
+                    
+                    <div class="col-md-6">
+                        <label class="form-label text-secondary fw-semibold">University ID *</label>
+                        {{ form.university_id }}
+                        {% if form.university_id.errors %}<div class="text-danger small mt-1">{{ form.university_id.errors }}</div>{% endif %}
+                    </div>
+                    
+                    <div class="col-md-6">
+                        <label class="form-label text-secondary fw-semibold">Department *</label>
+                        {{ form.department }}
+                        {% if form.department.errors %}<div class="text-danger small mt-1">{{ form.department.errors }}</div>{% endif %}
+                    </div>
+                    
+                    <div class="col-md-6">
+                        <label class="form-label text-secondary fw-semibold">Semester *</label>
+                        {{ form.semester }}
+                        {% if form.semester.errors %}<div class="text-danger small mt-1">{{ form.semester.errors }}</div>{% endif %}
+                    </div>
+                </div>
+
+                {% if 'courses' in form.fields %}
+                <h5 class="text-main mb-3 mt-4 border-bottom border-color pb-2"><i class="bi bi-journal-bookmark-fill me-2"></i>Enroll Courses</h5>
+                <div class="row g-3">
+                    <div class="col-12">
+                        <label class="form-label text-secondary small">Select all courses this student is taking:</label>
+                        <div class="courses-box">
+                            {% for checkbox in form.courses %}
+                            <div class="form-check mb-2">
+                                {{ checkbox.tag }}
+                                <label class="form-check-label ms-2" for="{{ checkbox.id_for_label }}">
+                                    {{ checkbox.choice_label }}
+                                </label>
+                            </div>
+                            {% endfor %}
+                        </div>
+                        {% if form.courses.errors %}<div class="text-danger small mt-1">{{ form.courses.errors }}</div>{% endif %}
+                        <div class="text-muted small mt-2"><i class="bi bi-info-circle me-1"></i>You can always edit courses and grades later from the student's Manage Courses page.</div>
+                    </div>
+                </div>
+                {% endif %}
+
+                <div class="col-12 mt-5 d-flex justify-content-end gap-2">
+                    <a href="{% if student %}{% url 'student_detail' student.pk %}{% else %}{% url 'student_list' %}{% endif %}" class="btn btn-outline-secondary border-color px-4">Cancel</a>
+                    <button type="submit" class="btn btn-primary px-4"><i class="bi bi-save me-1"></i> Save Student</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

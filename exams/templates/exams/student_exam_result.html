@@ -1,0 +1,140 @@
+{% extends 'base.html' %}
+
+{% block title %}Exam Result: {{ exam.title }} - Smart Student System{% endblock %}
+
+{% block extra_css %}
+<style>
+    .result-header {
+        background: linear-gradient(145deg, var(--bg-card), var(--bg-sidebar));
+        border: 1px solid var(--border-color);
+        border-radius: 12px;
+        padding: 2rem;
+        margin-bottom: 2rem;
+        text-align: center;
+    }
+    .lesson-card {
+        transition: transform 0.2s ease;
+    }
+    .lesson-card:hover {
+        transform: translateY(-3px);
+        border-color: var(--accent-primary) !important;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-10">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <a href="{% url 'student_exam_list' %}" class="btn btn-outline-secondary border-color">
+                <i class="bi bi-arrow-left me-1"></i> Back to Exams
+            </a>
+            <a href="{% url 'student_dashboard' %}" class="btn btn-primary">
+                Dashboard <i class="bi bi-speedometer2 ms-1"></i>
+            </a>
+        </div>
+
+        <div class="result-header shadow-sm">
+            <h2 class="text-main mb-2">{{ exam.title }}</h2>
+            <p class="text-muted mb-4">Course: {{ exam.course.name }} | Completed on: {{ result.created_at|date:"M d, Y" }}</p>
+            
+            <div class="score-circle 
+                {% if result.level == 'Excellent' %}score-excellent
+                {% elif result.level == 'Good' %}score-good
+                {% elif result.level == 'Average' %}score-average
+                {% else %}score-weak{% endif %}">
+                <h1 class="display-4 fw-bold mb-0">{{ result.score|floatformat:0 }}<span class="fs-4">%</span></h1>
+            </div>
+            
+            <h3 class="mb-3 
+                {% if result.level == 'Excellent' %}text-success
+                {% elif result.level == 'Good' %}text-info
+                {% elif result.level == 'Average' %}text-warning
+                {% else %}text-danger{% endif %}">
+                {{ result.level }}
+            </h3>
+            
+            <div class="alert bg-dark border-color text-main d-inline-block px-4 py-3 shadow-sm rounded-pill">
+                <i class="bi bi-chat-quote-fill me-2 text-muted-custom"></i> {{ result.feedback }}
+            </div>
+            
+            <div class="row mt-4 pt-4 border-top border-color">
+                <div class="col-6">
+                    <h4 class="text-success fw-bold"><i class="bi bi-check-circle-fill me-2"></i>{{ correct_count }}</h4>
+                    <p class="text-muted small text-uppercase tracking-wide">Correct</p>
+                </div>
+                <div class="col-6">
+                    <h4 class="text-danger fw-bold"><i class="bi bi-x-circle-fill me-2"></i>{{ wrong_count }}</h4>
+                    <p class="text-muted small text-uppercase tracking-wide">Wrong</p>
+                </div>
+            </div>
+        </div>
+
+        {% if suggested_lessons %}
+        <div class="card p-4 border-color bg-card mb-4 shadow-sm">
+            <h5 class="text-main mb-4"><i class="bi bi-journal-bookmark-fill text-warning me-2"></i>Suggested Lessons to Review</h5>
+            <div class="row g-3">
+                {% for lesson in suggested_lessons %}
+                <div class="col-md-4">
+                    <a href="{% url 'student_lesson_detail' lesson.pk %}" class="text-decoration-none">
+                        <div class="card h-100 bg-dark border-color lesson-card p-3">
+                            <h6 class="text-main text-truncate mb-2">{{ lesson.title }}</h6>
+                            <p class="text-muted small text-truncate mb-0">{{ lesson.description }}</p>
+                        </div>
+                    </a>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+        {% endif %}
+
+        <h4 class="text-main mb-4 mt-5"><i class="bi bi-card-checklist me-2"></i>Review Your Answers</h4>
+        
+        {% for ans in answers %}
+        <div class="question-review-card shadow-sm border-start border-4 {% if ans.is_correct %}border-success{% else %}border-danger{% endif %}">
+            <h5 class="text-main mb-3">{{ forloop.counter }}. {{ ans.question.question_text }}</h5>
+            
+            <div class="row g-2 mb-3">
+                <div class="col-md-6">
+                    <div class="p-2 border border-color rounded {% if ans.question.correct_answer == 'A' %}bg-success bg-opacity-10 text-success border-success{% elif ans.selected_answer == 'A' %}bg-danger bg-opacity-10 text-danger border-danger{% else %}text-secondary{% endif %}">
+                        <strong>A:</strong> {{ ans.question.option_a }}
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="p-2 border border-color rounded {% if ans.question.correct_answer == 'B' %}bg-success bg-opacity-10 text-success border-success{% elif ans.selected_answer == 'B' %}bg-danger bg-opacity-10 text-danger border-danger{% else %}text-secondary{% endif %}">
+                        <strong>B:</strong> {{ ans.question.option_b }}
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="p-2 border border-color rounded {% if ans.question.correct_answer == 'C' %}bg-success bg-opacity-10 text-success border-success{% elif ans.selected_answer == 'C' %}bg-danger bg-opacity-10 text-danger border-danger{% else %}text-secondary{% endif %}">
+                        <strong>C:</strong> {{ ans.question.option_c }}
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="p-2 border border-color rounded {% if ans.question.correct_answer == 'D' %}bg-success bg-opacity-10 text-success border-success{% elif ans.selected_answer == 'D' %}bg-danger bg-opacity-10 text-danger border-danger{% else %}text-secondary{% endif %}">
+                        <strong>D:</strong> {{ ans.question.option_d }}
+                    </div>
+                </div>
+            </div>
+            
+            <div class="d-flex align-items-center mt-3 pt-3 border-top border-color">
+                {% if ans.is_correct %}
+                    <span class="badge bg-success bg-opacity-10 text-success border border-success border-opacity-25 py-2 px-3">
+                        <i class="bi bi-check-circle-fill me-1"></i> Correct
+                    </span>
+                {% else %}
+                    <span class="badge bg-danger bg-opacity-10 text-danger border border-danger border-opacity-25 py-2 px-3 me-3">
+                        <i class="bi bi-x-circle-fill me-1"></i> Wrong
+                    </span>
+                    <span class="text-secondary small">
+                        Your answer: <strong>{% if ans.selected_answer %}{{ ans.selected_answer }}{% else %}Skipped{% endif %}</strong> | 
+                        Correct answer: <strong class="text-success">{{ ans.question.correct_answer }}</strong>
+                    </span>
+                {% endif %}
+            </div>
+        </div>
+        {% endfor %}
+        
+    </div>
+</div>
+{% endblock %}

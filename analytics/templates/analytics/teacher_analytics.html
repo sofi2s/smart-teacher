@@ -1,0 +1,274 @@
+{% extends 'base.html' %}
+
+{% block title %}Charts & Analysis - Smart Student System{% endblock %}
+
+{% block extra_css %}
+<style>
+    .chart-container {
+        position: relative;
+        height: 300px;
+        width: 100%;
+    }
+    .analytics-stat {
+        border-left: 4px solid;
+        border-image: var(--gradient-accent) 1;
+        padding: 1.5rem;
+    }
+    .analytics-stat .icon {
+        font-size: 2rem;
+        background: var(--gradient-accent);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+    }
+</style>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+{% endblock %}
+
+{% block content %}
+<div class="page-header d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h2><i class="bi bi-bar-chart-fill text-muted-custom me-2"></i>Charts & Analysis</h2>
+        <p class="text-muted mb-0">Visual breakdown of student performance and attendance.</p>
+    </div>
+</div>
+
+<div class="row">
+    <!-- Sidebar -->
+    <div class="col-md-3 mb-4">
+        <div class="sidebar-menu list-group list-group-flush">
+            <a href="{% url 'teacher_dashboard' %}" class="list-group-item list-group-item-action">
+                <i class="bi bi-speedometer2"></i> Dashboard
+            </a>
+            <a href="{% url 'student_list' %}" class="list-group-item list-group-item-action">
+                <i class="bi bi-people-fill"></i> Manage Students
+            </a>
+            <a href="{% url 'teacher_analytics' %}" class="list-group-item list-group-item-action active">
+                <i class="bi bi-bar-chart-fill"></i> Charts & Analysis
+            </a>
+            <a href="{% url 'teacher_lesson_list' %}" class="list-group-item list-group-item-action">
+                <i class="bi bi-journal-bookmark-fill"></i> Manage Lessons
+            </a>
+            <a href="{% url 'teacher_exam_list' %}" class="list-group-item list-group-item-action">
+                <i class="bi bi-card-checklist"></i> Exams
+            </a>
+            <a href="{% url 'smart_analysis' %}" class="list-group-item list-group-item-action">
+                <i class="bi bi-lightbulb-fill"></i> Smart Analysis
+            </a>
+        </div>
+    </div>
+    
+    <!-- Main Content Area -->
+    <div class="col-md-9">
+        {% if total_students == 0 %}
+<div class="alert alert-info d-flex align-items-center">
+    <i class="bi bi-info-circle-fill me-3 fs-4"></i>
+    <div>No student data available yet. Add students first to see analytics.</div>
+</div>
+{% else %}
+<!-- Summary Cards -->
+<div class="row g-4 mb-4">
+    <div class="col-md-3">
+        <div class="analytics-stat shadow-sm">
+            <div class="d-flex justify-content-between">
+                <div>
+                    <h6 class="text-secondary text-uppercase fw-bold mb-1">Total Students</h6>
+                    <h3 class="mb-0 text-main">{{ total_students }}</h3>
+                </div>
+                <div class="icon"><i class="bi bi-people-fill"></i></div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="analytics-stat shadow-sm">
+            <div class="d-flex justify-content-between">
+                <div>
+                    <h6 class="text-secondary text-uppercase fw-bold mb-1">Avg Grade</h6>
+                    <h3 class="mb-0 text-main">{{ average_grade }}%</h3>
+                </div>
+                <div class="icon"><i class="bi bi-percent"></i></div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="analytics-stat shadow-sm">
+            <div class="d-flex justify-content-between">
+                <div>
+                    <h6 class="text-secondary text-uppercase fw-bold mb-1">Pass Rate</h6>
+                    <h3 class="mb-0 text-main">{{ pass_rate }}%</h3>
+                </div>
+                <div class="icon"><i class="bi bi-check-circle-fill"></i></div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="analytics-stat shadow-sm">
+            <div class="d-flex justify-content-between">
+                <div>
+                    <h6 class="text-secondary text-uppercase fw-bold mb-1">Avg Attendance</h6>
+                    <h3 class="mb-0 text-main">{{ average_attendance }}%</h3>
+                </div>
+                <div class="icon"><i class="bi bi-calendar-check-fill"></i></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Charts Grid -->
+<div class="row g-4">
+    <div class="col-md-8">
+        <div class="card p-4">
+            <h5 class="card-title mb-3">Student Grades</h5>
+            <div class="chart-container">
+                <canvas id="gradesChart"></canvas>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card p-4">
+            <h5 class="card-title mb-3">Pass vs Fail</h5>
+            <div class="chart-container">
+                <canvas id="passFailChart"></canvas>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-6">
+        <div class="card p-4">
+            <h5 class="card-title mb-3">Average Grade by Department</h5>
+            <div class="chart-container">
+                <canvas id="deptChart"></canvas>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="card p-4">
+            <h5 class="card-title mb-3">Average Grade by Course</h5>
+            <div class="chart-container">
+                <canvas id="courseChart"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-12">
+        <div class="card p-4">
+            <h5 class="card-title mb-3">Absences vs Grades Correlation</h5>
+            <div class="chart-container" style="height: 400px;">
+                <canvas id="scatterChart"></canvas>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Data injection via json_script -->
+{{ grades_by_student|json_script:"gradesData" }}
+{{ pass_fail_data|json_script:"passFailData" }}
+{{ avg_grade_by_department|json_script:"deptData" }}
+{{ avg_grade_by_course|json_script:"courseData" }}
+{{ absences_vs_grades|json_script:"scatterData" }}
+
+<script>
+    document.addEventListener("DOMContentLoaded", function() {
+        Chart.defaults.color = '#CBD5E1';
+        Chart.defaults.borderColor = 'rgba(255, 255, 255, 0.08)';
+        Chart.defaults.font.family = "'Inter', sans-serif";
+
+        const brandPrimary = '#5F2167';
+        const brandSecondary = '#862633';
+        
+        // Setup gradient
+        const ctxGrades = document.getElementById('gradesChart').getContext('2d');
+        const brandGradient = ctxGrades.createLinearGradient(0, 0, 0, 400);
+        brandGradient.addColorStop(0, brandPrimary);
+        brandGradient.addColorStop(1, brandSecondary);
+
+        // 1. Grades Bar Chart
+        const gradesData = JSON.parse(document.getElementById('gradesData').textContent);
+        new Chart(document.getElementById('gradesChart'), {
+            type: 'bar',
+            data: {
+                labels: gradesData.labels,
+                datasets: [{
+                    label: 'Grade',
+                    data: gradesData.data,
+                    backgroundColor: brandGradient,
+                    borderRadius: 4
+                }]
+            },
+            options: { maintainAspectRatio: false }
+        });
+
+        // 2. Pass/Fail Pie Chart
+        const passFailData = JSON.parse(document.getElementById('passFailData').textContent);
+        new Chart(document.getElementById('passFailChart'), {
+            type: 'doughnut',
+            data: {
+                labels: passFailData.labels,
+                datasets: [{
+                    data: passFailData.data,
+                    backgroundColor: ['#22C55E', '#EF4444'], // green, red
+                    borderWidth: 0,
+                    hoverOffset: 4
+                }]
+            },
+            options: { maintainAspectRatio: false }
+        });
+
+        // 3. Dept Chart
+        const deptData = JSON.parse(document.getElementById('deptData').textContent);
+        new Chart(document.getElementById('deptChart'), {
+            type: 'bar',
+            data: {
+                labels: deptData.labels,
+                datasets: [{
+                    label: 'Avg Grade',
+                    data: deptData.data,
+                    backgroundColor: brandPrimary,
+                    borderRadius: 4
+                }]
+            },
+            options: { maintainAspectRatio: false }
+        });
+
+        // 4. Course Chart
+        const courseData = JSON.parse(document.getElementById('courseData').textContent);
+        new Chart(document.getElementById('courseChart'), {
+            type: 'bar',
+            data: {
+                labels: courseData.labels,
+                datasets: [{
+                    label: 'Avg Grade',
+                    data: courseData.data,
+                    backgroundColor: brandSecondary,
+                    borderRadius: 4
+                }]
+            },
+            options: { maintainAspectRatio: false, indexAxis: 'y' } // horizontal bar
+        });
+
+        // 5. Scatter Chart
+        const scatterData = JSON.parse(document.getElementById('scatterData').textContent);
+        new Chart(document.getElementById('scatterChart'), {
+            type: 'scatter',
+            data: {
+                datasets: [{
+                    label: 'Students (Absences vs Grade)',
+                    data: scatterData,
+                    backgroundColor: '#38BDF8', // info color
+                    pointRadius: 6,
+                    pointHoverRadius: 8
+                }]
+            },
+            options: {
+                maintainAspectRatio: false,
+                scales: {
+                    x: { title: { display: true, text: 'Absences' } },
+                    y: { title: { display: true, text: 'Grade' }, min: 0, max: 100 }
+                }
+            }
+        });
+    });
+</script>
+{% endif %}
+    </div>
+</div>
+{% endblock %}
