@@ -1,0 +1,104 @@
+{% extends 'base.html' %}
+
+{% block title %}Student Dashboard - Smart Student System{% endblock %}
+
+{% block extra_css %}
+{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h2><i class="bi bi-person-workspace text-muted-custom me-2"></i>My Dashboard</h2>
+    <p class="text-muted mb-0">Track your academic progress across all courses.</p>
+</div>
+
+<div class="row">
+    <!-- Sidebar -->
+    <div class="col-md-3 mb-4">
+        <div class="sidebar-menu list-group list-group-flush">
+            <a href="{% url 'student_dashboard' %}" class="list-group-item list-group-item-action active">
+                <i class="bi bi-speedometer2"></i> Dashboard
+            </a>
+            <a href="{% url 'student_lesson_list' %}" class="list-group-item list-group-item-action">
+                <i class="bi bi-book-half"></i> Lessons
+            </a>
+            <a href="{% url 'student_exam_list' %}" class="list-group-item list-group-item-action">
+                <i class="bi bi-pencil-square"></i> Exams
+            </a>
+        </div>
+    </div>
+    
+    <!-- Main Content -->
+    <div class="col-md-9">
+        {% if error %}
+        <div class="alert alert-warning">
+            <i class="bi bi-exclamation-triangle-fill me-2"></i>{{ error }}
+        </div>
+        {% elif student %}
+        
+        <!-- Profile Summary -->
+        <div class="card p-4 mb-4 border-color">
+            <div class="row align-items-center">
+                <div class="col-md-8">
+                    <h4 class="text-main mb-2">{{ student.name }}</h4>
+                    <p class="text-secondary mb-1"><i class="bi bi-person-badge me-2"></i>University ID: {{ student.university_id }}</p>
+                    <p class="text-secondary mb-1"><i class="bi bi-building me-2"></i>Department: {{ student.department }}</p>
+                    <p class="text-secondary mb-0"><i class="bi bi-calendar3 me-2"></i>Semester: {{ student.semester }}</p>
+                </div>
+                <div class="col-md-4 text-center">
+                    <div class="avg-circle {% if avg_grade >= 85 %}avg-excellent{% elif avg_grade >= 70 %}avg-good{% elif avg_grade >= 50 %}avg-average{% else %}avg-weak{% endif %} shadow-sm">
+                        <h2 class="fw-bold mb-0">{{ avg_grade|floatformat:1 }}%</h2>
+                        <small class="text-uppercase" style="font-size:0.65rem; letter-spacing:1px;">Overall Avg</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Courses Table -->
+        <div class="card p-4 border-color">
+            <h4 class="card-title mb-4"><i class="bi bi-journal-bookmark-fill me-2 text-primary"></i>My Courses</h4>
+            
+            {% if performances %}
+            <div class="table-responsive">
+                <table class="table table-dark table-hover align-middle mb-0">
+                    <thead>
+                        <tr>
+                            <th>Course</th>
+                            <th>Grade</th>
+                            <th>Absences</th>
+                            <th>Participation</th>
+                            <th>Attendance %</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for perf in performances %}
+                        <tr>
+                            <td class="text-main fw-semibold">{{ perf.course.name }}</td>
+                            <td class="{% if perf.grade >= 50 %}text-success{% else %}text-danger{% endif %} fw-bold">{{ perf.grade|floatformat:1 }}%</td>
+                            <td>{{ perf.absences }}</td>
+                            <td>{{ perf.participation }}</td>
+                            <td class="text-info">{{ perf.attendance_percentage|floatformat:1 }}%</td>
+                            <td>
+                                {% if perf.pass_fail_status == 'Passed' %}
+                                    <span class="badge bg-success bg-opacity-10 text-success border border-success border-opacity-25 py-2 px-3">Passed</span>
+                                {% else %}
+                                    <span class="badge bg-danger bg-opacity-10 text-danger border border-danger border-opacity-25 py-2 px-3">Failed</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <div class="text-center py-5 bg-dark rounded border border-color">
+                <i class="bi bi-journal-x text-muted" style="font-size: 3rem;"></i>
+                <p class="text-muted mt-3">You are not enrolled in any courses yet. Please contact your teacher.</p>
+            </div>
+            {% endif %}
+        </div>
+        
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

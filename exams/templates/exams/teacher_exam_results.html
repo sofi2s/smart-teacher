@@ -1,0 +1,100 @@
+{% extends 'base.html' %}
+
+{% block title %}Results: {{ exam.title }} - Smart Student System{% endblock %}
+
+{% block extra_css %}
+{% endblock %}
+
+{% block content %}
+<div class="page-header d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h2><i class="bi bi-graph-up text-muted-custom me-2"></i>Results: {{ exam.title }}</h2>
+        <p class="text-muted mb-0">View all student attempts and statistics for this exam.</p>
+    </div>
+    <a href="{% url 'teacher_exam_list' %}" class="btn btn-outline-secondary border-color">
+        <i class="bi bi-arrow-left me-1"></i> Back to Exams
+    </a>
+</div>
+
+<div class="row g-4 mb-4">
+    <div class="col-md-3">
+        <div class="stat-card text-center">
+            <h6 class="text-secondary mb-2">Total Attempts</h6>
+            <h2 class="text-main mb-0">{{ stats.total_attempts }}</h2>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="stat-card text-center">
+            <h6 class="text-secondary mb-2">Average Score</h6>
+            <h2 class="text-info mb-0">{{ stats.average_score|floatformat:1 }}%</h2>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="stat-card text-center">
+            <h6 class="text-secondary mb-2">Highest Score</h6>
+            <h2 class="text-success mb-0">{{ stats.highest_score }}%</h2>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="stat-card text-center">
+            <h6 class="text-secondary mb-2">Pass Rate</h6>
+            <h2 class="text-warning mb-0">
+                {% if stats.total_attempts > 0 %}
+                    {% widthratio stats.passed_count stats.total_attempts 100 %}%
+                {% else %}
+                    0%
+                {% endif %}
+            </h2>
+        </div>
+    </div>
+</div>
+
+<div class="card p-4 border-color shadow-sm bg-card">
+    <h5 class="text-main mb-4">Student Results</h5>
+    
+    {% if results %}
+        <div class="table-responsive">
+            <table class="table table-dark table-hover align-middle mb-0">
+                <thead>
+                    <tr>
+                        <th>Student Name</th>
+                        <th>University ID</th>
+                        <th>Score</th>
+                        <th>Level</th>
+                        <th>Date Taken</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for result in results %}
+                    <tr>
+                        <td>{{ result.student.name }}</td>
+                        <td>{{ result.student.university_id }}</td>
+                        <td class="fw-bold {% if result.score >= 50 %}text-success{% else %}text-danger{% endif %}">
+                            {{ result.score }}%
+                        </td>
+                        <td>
+                            {% if result.level == 'Excellent' %}
+                                <span class="badge badge-excellent">Excellent</span>
+                            {% elif result.level == 'Good' %}
+                                <span class="badge badge-good">Good</span>
+                            {% elif result.level == 'Average' %}
+                                <span class="badge badge-average">Average</span>
+                            {% else %}
+                                <span class="badge badge-weak">Weak</span>
+                            {% endif %}
+                        </td>
+                        <td class="text-muted small">{{ result.created_at|date:"M d, Y H:i" }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <div class="text-center py-5">
+            <i class="bi bi-person-x text-muted-custom mb-3" style="font-size: 3rem;"></i>
+            <h5 class="text-secondary">No Results Yet</h5>
+            <p class="text-muted-custom">No students have taken this exam.</p>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

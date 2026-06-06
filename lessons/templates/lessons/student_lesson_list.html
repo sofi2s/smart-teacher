@@ -1,0 +1,112 @@
+{% extends 'base.html' %}
+
+{% block title %}Lessons - Smart Student System{% endblock %}
+
+{% block content %}
+<div class="page-header d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h2><i class="bi bi-book-half text-muted-custom me-2"></i>Lessons & Materials</h2>
+        <p class="text-muted mb-0">Browse and study your course materials.</p>
+    </div>
+</div>
+
+<div class="row">
+    <!-- Sidebar -->
+    <div class="col-md-3 mb-4">
+        <div class="sidebar-menu list-group list-group-flush">
+            <a href="{% url 'student_dashboard' %}" class="list-group-item list-group-item-action">
+                <i class="bi bi-speedometer2"></i> Dashboard
+            </a>
+            <a href="{% url 'student_lesson_list' %}" class="list-group-item list-group-item-action active">
+                <i class="bi bi-book-half"></i> Lessons
+            </a>
+            <a href="{% url 'student_exam_list' %}" class="list-group-item list-group-item-action">
+                <i class="bi bi-card-checklist"></i> My Exams
+            </a>
+            <a href="#" class="list-group-item list-group-item-action">
+                <i class="bi bi-chat-dots-fill"></i> Smart Chatbot
+            </a>
+        </div>
+    </div>
+    
+    <!-- Main Content Area -->
+    <div class="col-md-9">
+        <!-- Search and Filters Form -->
+        <div class="card p-4 mb-4">
+            <form method="GET" action="{% url 'student_lesson_list' %}" class="row g-3 align-items-end">
+                <div class="col-md-5">
+                    <label class="form-label">Search Lessons</label>
+                    <div class="input-group">
+                        <span class="input-group-text border-color bg-card text-muted-custom"><i class="bi bi-search"></i></span>
+                        <input type="text" name="q" value="{{ q }}" class="form-control border-color" placeholder="Search by topic...">
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label">Filter by Course</label>
+                    <select name="course" class="form-select border-color bg-card text-main">
+                        <option value="">All My Courses</option>
+                        {% for crs in courses %}
+                            <option value="{{ crs.pk }}" {% if selected_course == crs.pk %}selected{% endif %}>{{ crs.name }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-3 d-flex gap-2">
+                    <button type="submit" class="btn btn-primary w-100">Filter</button>
+                    {% if q or selected_course %}
+                        <a href="{% url 'student_lesson_list' %}" class="btn btn-outline-secondary border-color w-50" title="Reset Filters">
+                            <i class="bi bi-x-lg"></i>
+                        </a>
+                    {% endif %}
+                </div>
+            </form>
+        </div>
+
+        <!-- Lessons Grid -->
+        <div class="row g-4">
+            {% for lesson in lessons %}
+            <div class="col-md-6">
+                <div class="card h-100 card-hover border-color shadow-sm">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between align-items-start mb-2">
+                            <h5 class="card-title text-main mb-0">{{ lesson.title }}</h5>
+                            <span class="badge bg-secondary">{{ lesson.course.name }}</span>
+                        </div>
+                        <p class="card-text text-secondary small text-truncate">{{ lesson.description }}</p>
+                        
+                        <div class="d-flex gap-2 mb-3">
+                            {% if lesson.pdf_file %}
+                            <span class="badge bg-success bg-opacity-10 text-success border border-success border-opacity-25">
+                                <i class="bi bi-file-earmark-pdf-fill"></i> PDF
+                            </span>
+                            {% endif %}
+                            {% if lesson.video_url %}
+                            <span class="badge bg-primary bg-opacity-10 text-primary border border-primary border-opacity-25">
+                                <i class="bi bi-play-circle-fill"></i> Video
+                            </span>
+                            {% endif %}
+                        </div>
+                        
+                        <div class="text-muted small mb-3">
+                            <i class="bi bi-clock"></i> {{ lesson.created_at|date:"M d, Y" }}
+                        </div>
+                    </div>
+                    <div class="card-footer bg-transparent border-color text-end">
+                        <a href="{% url 'student_lesson_detail' lesson.pk %}" class="btn btn-sm btn-outline-info border-color w-100">
+                            <i class="bi bi-book-fill"></i> View Details
+                        </a>
+                    </div>
+                </div>
+            </div>
+            {% empty %}
+            <div class="col-12">
+                <div class="text-center py-5 bg-card rounded border border-color">
+                    <i class="bi bi-journal-x text-muted-custom mb-3" style="font-size: 3rem;"></i>
+                    <h5 class="text-secondary">No Lessons Available</h5>
+                    <p class="text-muted-custom">There are no lessons uploaded matching your search.</p>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+{% endblock %}

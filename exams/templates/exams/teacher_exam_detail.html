@@ -1,0 +1,84 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ exam.title }} - Smart Student System{% endblock %}
+
+{% block extra_css %}
+{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-10">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <a href="{% url 'teacher_exam_list' %}" class="btn btn-outline-secondary border-color">
+                <i class="bi bi-arrow-left me-1"></i> Back to Exams
+            </a>
+            <div class="btn-group">
+                <a href="{% url 'teacher_exam_results' exam.pk %}" class="btn btn-outline-success border-color">
+                    <i class="bi bi-graph-up me-1"></i> Results
+                </a>
+                <a href="{% url 'question_list' exam.pk %}" class="btn btn-outline-primary border-color">
+                    <i class="bi bi-list-check me-1"></i> Manage Questions
+                </a>
+                <a href="{% url 'exam_edit' exam.pk %}" class="btn btn-outline-warning border-color">
+                    <i class="bi bi-pencil-fill me-1"></i> Edit
+                </a>
+            </div>
+        </div>
+
+        <div class="card detail-card p-4 shadow-sm mb-4">
+            <div class="mb-4 border-bottom border-color pb-3">
+                <div class="d-flex align-items-center mb-2">
+                    <span class="badge bg-secondary me-2">{{ exam.course.name }}</span>
+                    <span class="text-muted small"><i class="bi bi-clock me-1"></i>Created {{ exam.created_at|date:"F j, Y" }}</span>
+                </div>
+                <h1 class="text-main mb-3">{{ exam.title }}</h1>
+                
+                <div class="d-flex gap-3">
+                    <span class="badge bg-info bg-opacity-10 text-info border border-info border-opacity-25 fs-6 py-2">
+                        Difficulty: {{ exam.difficulty }}
+                    </span>
+                    <span class="badge bg-warning bg-opacity-10 text-warning border border-warning border-opacity-25 fs-6 py-2">
+                        Total Questions: {{ questions.count }}
+                    </span>
+                </div>
+            </div>
+
+            <h4 class="text-main mb-4">Questions Preview</h4>
+            
+            {% for q in questions %}
+            <div class="question-box">
+                <h5 class="text-main">{{ forloop.counter }}. {{ q.question_text }}</h5>
+                <div class="row mt-3 g-2">
+                    <div class="col-md-6">
+                        <div class="p-2 border border-color rounded {% if q.correct_answer == 'A' %}border-success text-success bg-success bg-opacity-10{% else %}text-secondary{% endif %}">
+                            <strong>A:</strong> {{ q.option_a }}
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="p-2 border border-color rounded {% if q.correct_answer == 'B' %}border-success text-success bg-success bg-opacity-10{% else %}text-secondary{% endif %}">
+                            <strong>B:</strong> {{ q.option_b }}
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="p-2 border border-color rounded {% if q.correct_answer == 'C' %}border-success text-success bg-success bg-opacity-10{% else %}text-secondary{% endif %}">
+                            <strong>C:</strong> {{ q.option_c }}
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="p-2 border border-color rounded {% if q.correct_answer == 'D' %}border-success text-success bg-success bg-opacity-10{% else %}text-secondary{% endif %}">
+                            <strong>D:</strong> {{ q.option_d }}
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% empty %}
+            <div class="text-center py-4">
+                <p class="text-muted">No questions added to this exam yet.</p>
+                <a href="{% url 'question_add' exam.pk %}" class="btn btn-primary btn-sm"><i class="bi bi-plus-circle me-1"></i> Add First Question</a>
+            </div>
+            {% endfor %}
+            
+        </div>
+    </div>
+</div>
+{% endblock %}

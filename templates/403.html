@@ -1,0 +1,28 @@
+{% extends 'base.html' %}
+
+{% block title %}Access Denied - Smart Student System{% endblock %}
+
+{% block extra_css %}
+{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center mt-5">
+    <div class="col-md-6 col-lg-5 text-center">
+        <div class="card error-card p-5">
+            <i class="bi bi-shield-lock-fill error-icon"></i>
+            <h2 class="text-main mb-3">403 Forbidden</h2>
+            <p class="text-secondary mb-4">
+                You do not have the required permissions to view this page. If you believe this is an error, please contact the administrator.
+            </p>
+            <div class="d-flex justify-content-center gap-3">
+                <a href="javascript:history.back()" class="btn btn-outline-secondary border-color px-4">
+                    <i class="bi bi-arrow-left me-1"></i> Go Back
+                </a>
+                <a href="/" class="btn btn-primary px-4">
+                    <i class="bi bi-house-door-fill me-1"></i> Home
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

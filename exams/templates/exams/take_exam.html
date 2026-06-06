@@ -1,0 +1,97 @@
+{% extends 'base.html' %}
+
+{% block title %}Take Exam: {{ exam.title }} - Smart Student System{% endblock %}
+
+{% block extra_css %}
+<style>
+    .form-check-label {
+        width: 100%;
+        padding: 1rem;
+        background: rgba(255, 255, 255, 0.02);
+        border: 1px solid var(--border-color);
+        border-radius: 8px;
+        cursor: pointer;
+        transition: all 0.2s;
+    }
+    .form-check-input:checked + .form-check-label {
+        background-color: rgba(95, 33, 103, 0.2);
+        border-color: var(--accent-primary);
+        color: white;
+    }
+    .form-check {
+        padding-left: 0;
+        margin-bottom: 0.5rem;
+    }
+    .form-check-input {
+        display: none;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-9">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <div>
+                <h2><i class="bi bi-pencil-square text-muted-custom me-2"></i>{{ exam.title }}</h2>
+                <p class="text-muted mb-0">Course: {{ exam.course.name }} | Difficulty: {{ exam.difficulty }}</p>
+            </div>
+            <a href="{% url 'student_exam_list' %}" class="btn btn-outline-secondary border-color">
+                Cancel
+            </a>
+        </div>
+
+        <form method="POST" id="examForm">
+            {% csrf_token %}
+            
+            {% for q in questions %}
+            <div class="card question-card p-4 shadow-sm">
+                <h5 class="text-main mb-4">{{ forloop.counter }}. {{ q.question_text }}</h5>
+                
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <div class="form-check">
+                            <input class="form-check-input" type="radio" name="question_{{ q.id }}" id="q{{ q.id }}_A" value="A" required>
+                            <label class="form-check-label text-secondary" for="q{{ q.id }}_A">
+                                <strong>A.</strong> {{ q.option_a }}
+                            </label>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="form-check">
+                            <input class="form-check-input" type="radio" name="question_{{ q.id }}" id="q{{ q.id }}_B" value="B" required>
+                            <label class="form-check-label text-secondary" for="q{{ q.id }}_B">
+                                <strong>B.</strong> {{ q.option_b }}
+                            </label>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="form-check">
+                            <input class="form-check-input" type="radio" name="question_{{ q.id }}" id="q{{ q.id }}_C" value="C" required>
+                            <label class="form-check-label text-secondary" for="q{{ q.id }}_C">
+                                <strong>C.</strong> {{ q.option_c }}
+                            </label>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="form-check">
+                            <input class="form-check-input" type="radio" name="question_{{ q.id }}" id="q{{ q.id }}_D" value="D" required>
+                            <label class="form-check-label text-secondary" for="q{{ q.id }}_D">
+                                <strong>D.</strong> {{ q.option_d }}
+                            </label>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+            
+            <div class="card p-4 bg-transparent border-color text-center shadow-sm">
+                <p class="text-secondary mb-3">Please review your answers carefully before submitting. Once submitted, you cannot retake the exam.</p>
+                <button type="submit" class="btn btn-primary btn-lg px-5">
+                    <i class="bi bi-send-check-fill me-2"></i> Submit Exam
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

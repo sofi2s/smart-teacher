@@ -1,0 +1,203 @@
+{% extends 'base.html' %}
+
+{% block title %}Smart Analysis - Smart Student System{% endblock %}
+
+{% block extra_css %}
+{% endblock %}
+
+{% block content %}
+<div class="page-header d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h2><i class="bi bi-lightbulb-fill text-muted-custom me-2" style="color: #ffb703 !important;"></i>Smart Analysis</h2>
+        <p class="text-muted mb-0">Rule-based insights and academic recommendations.</p>
+    </div>
+</div>
+
+<div class="row">
+    <!-- Sidebar -->
+    <div class="col-md-3 mb-4">
+        <div class="sidebar-menu list-group list-group-flush">
+            <a href="{% url 'teacher_dashboard' %}" class="list-group-item list-group-item-action">
+                <i class="bi bi-speedometer2"></i> Dashboard
+            </a>
+            <a href="{% url 'student_list' %}" class="list-group-item list-group-item-action">
+                <i class="bi bi-people-fill"></i> Manage Students
+            </a>
+            <a href="{% url 'teacher_analytics' %}" class="list-group-item list-group-item-action">
+                <i class="bi bi-bar-chart-fill"></i> Charts & Analysis
+            </a>
+            <a href="{% url 'teacher_lesson_list' %}" class="list-group-item list-group-item-action">
+                <i class="bi bi-journal-bookmark-fill"></i> Manage Lessons
+            </a>
+            <a href="{% url 'teacher_exam_list' %}" class="list-group-item list-group-item-action">
+                <i class="bi bi-card-checklist"></i> Exams
+            </a>
+            <a href="{% url 'smart_analysis' %}" class="list-group-item list-group-item-action active">
+                <i class="bi bi-lightbulb-fill"></i> Smart Analysis
+            </a>
+        </div>
+    </div>
+    
+    <!-- Main Content Area -->
+    <div class="col-md-9">
+        <div class="row g-4 mb-4">
+    <!-- Smart Recommendations -->
+    <div class="col-12">
+        <div class="card p-4 border-0 shadow-sm" style="background: linear-gradient(145deg, var(--bg-card), var(--bg-sidebar));">
+            <h5 class="card-title mb-4"><i class="bi bi-robot me-2 text-info"></i>System Recommendations</h5>
+            {% if recommendations %}
+                {% for rec in recommendations %}
+                    <div class="recommendation-alert shadow-sm">
+                        <i class="bi bi-arrow-right-short me-1 fs-5"></i> {{ rec }}
+                    </div>
+                {% endfor %}
+            {% else %}
+                <p class="text-muted">Not enough data to generate recommendations yet.</p>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<div class="row g-4 mb-4">
+    <!-- Struggling Students -->
+    <div class="col-md-6">
+        <div class="insight-card shadow-sm">
+            <h5 class="card-title text-danger mb-3"><i class="bi bi-exclamation-triangle-fill me-2"></i>Students Needing Support</h5>
+            {% if struggling_students %}
+            <div class="table-responsive">
+                <table class="table table-dark table-hover mb-0 align-middle">
+                    <thead>
+                        <tr>
+                            <th>Student</th>
+                            <th>Course</th>
+                            <th>Grade</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for perf in struggling_students %}
+                        <tr>
+                            <td>{{ perf.student.name }}</td>
+                            <td>{{ perf.course.name }}</td>
+                            <td class="{% if perf.grade < 50 %}text-danger fw-bold{% endif %}">{{ perf.grade }}</td>
+                            <td>
+                                {% for status in perf.smart_statuses %}
+                                    {% if status != 'Excellent' and status != 'Good' and status != 'Average' and status != 'Passed' %}
+                                        <span class="badge badge-struggling mb-1">{{ status }}</span>
+                                    {% endif %}
+                                {% endfor %}
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <p class="text-muted">No students currently flagged for needing support.</p>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Excellent Students -->
+    <div class="col-md-6">
+        <div class="insight-card shadow-sm">
+            <h5 class="card-title text-success mb-3"><i class="bi bi-star-fill me-2"></i>Excellent Students</h5>
+            {% if excellent_students %}
+            <div class="table-responsive">
+                <table class="table table-dark table-hover mb-0 align-middle">
+                    <thead>
+                        <tr>
+                            <th>Student</th>
+                            <th>Course</th>
+                            <th>Grade</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for perf in excellent_students %}
+                        <tr>
+                            <td>{{ perf.student.name }}</td>
+                            <td>{{ perf.course.name }}</td>
+                            <td class="text-success fw-bold">{{ perf.grade }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <p class="text-muted">No students currently flagged as excellent.</p>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<div class="row g-4 mb-4">
+    <!-- Difficult Courses -->
+    <div class="col-md-6">
+        <div class="insight-card shadow-sm">
+            <h5 class="card-title text-warning mb-3"><i class="bi bi-journal-x me-2"></i>Difficult Courses</h5>
+            {% if difficult_courses %}
+            <div class="table-responsive">
+                <table class="table table-dark table-hover mb-0 align-middle">
+                    <thead>
+                        <tr>
+                            <th>Course</th>
+                            <th>Avg Grade</th>
+                            <th>Fail Rate</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for dc in difficult_courses %}
+                        <tr>
+                            <td>{{ dc.course.name }}</td>
+                            <td>{{ dc.avg_grade }}</td>
+                            <td class="text-danger fw-bold">{{ dc.fail_rate }}%</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <p class="text-muted">No courses currently flagged as difficult.</p>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Department Summary -->
+    <div class="col-md-6">
+        <div class="insight-card shadow-sm">
+            <h5 class="card-title text-info mb-3"><i class="bi bi-building me-2"></i>Department Summary</h5>
+            {% if department_summary %}
+            <div class="table-responsive">
+                <table class="table table-dark table-hover mb-0 align-middle">
+                    <thead>
+                        <tr>
+                            <th>Department</th>
+                            <th>Avg Grade</th>
+                            <th>Pass Rate</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for ds in department_summary %}
+                        <tr>
+                            <td>{{ ds.department }}</td>
+                            <td>{{ ds.avg_grade }}</td>
+                            <td>
+                                {% if ds.pass_rate < 50 %}
+                                <span class="text-danger">{{ ds.pass_rate }}%</span>
+                                {% else %}
+                                <span class="text-success">{{ ds.pass_rate }}%</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <p class="text-muted">No department data available.</p>
+            {% endif %}
+        </div>
+    </div>
+    </div>
+</div>
+{% endblock %}
